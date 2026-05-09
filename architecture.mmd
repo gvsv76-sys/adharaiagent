@@ -1,0 +1,67 @@
+graph TB
+  subgraph Client[Client Apps]
+    W[Web / PWA]
+    M[Mobile]
+    V[Voice / IVR]
+  end
+
+  subgraph Edge[Edge & Zero Trust]
+    CDN[CDN + WAF]
+    GW[API Gateway<br/>OAuth2 / mTLS]
+  end
+
+  subgraph Core[Core Microservices]
+    AUTH[Auth Service<br/>VID + OTP + JWT]
+    AI[AI Agent Orchestrator<br/>LangChain + Tools]
+    TX[Transaction Engine]
+    MERCH[Merchant Service]
+    RISK[Risk + Fraud Engine<br/>ML scoring]
+    AUDIT[Audit + DPDP Ledger]
+  end
+
+  subgraph Integrations[External Rails - Sandbox]
+    UIDAI[UIDAI<br/>VID / OTP / eKYC]
+    NPCI[NPCI<br/>UPI / AEPS / Mapper]
+    HSM[HSM / KMS]
+  end
+
+  subgraph Data[Data Layer]
+    PG[(PostgreSQL)]
+    RD[(Redis)]
+    KF[[Kafka]]
+    VEC[(Vector DB)]
+    S3[(Object Store)]
+  end
+
+  subgraph Obs[Observability]
+    PROM[Prometheus]
+    GRAF[Grafana]
+    LOG[Loki / ELK]
+  end
+
+  W --> CDN
+  M --> CDN
+  V --> CDN
+  CDN --> GW
+  GW --> AUTH
+  GW --> AI
+  GW --> TX
+  GW --> MERCH
+  AUTH --> UIDAI
+  AUTH --> HSM
+  TX --> NPCI
+  TX --> RISK
+  AI --> TX
+  AI --> VEC
+  TX --> KF
+  RISK --> KF
+  KF --> AUDIT
+  AUTH --> PG
+  TX --> PG
+  MERCH --> PG
+  AUTH --> RD
+  AI --> RD
+  AUDIT --> S3
+  Core --> PROM
+  PROM --> GRAF
+  Core --> LOG

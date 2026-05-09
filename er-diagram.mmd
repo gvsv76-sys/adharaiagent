@@ -1,0 +1,74 @@
+erDiagram
+  USERS ||--o{ DEVICES : owns
+  USERS ||--o{ ACCOUNTS : links
+  USERS ||--o{ TRANSACTIONS : initiates
+  USERS ||--o{ AUTH_LOGS : has
+  USERS ||--o{ AI_MEMORY : has
+  ACCOUNTS ||--o{ TRANSACTIONS : sources
+  MERCHANTS ||--o{ TRANSACTIONS : receives
+  TRANSACTIONS ||--|| FRAUD_SCORES : scored
+  TRANSACTIONS ||--o{ AUDIT_LOGS : emits
+
+  USERS {
+    uuid id PK
+    string vid_token "tokenised, no Aadhaar"
+    string mobile_hash
+    string name_enc
+    timestamp created_at
+  }
+  DEVICES {
+    uuid id PK
+    uuid user_id FK
+    string fingerprint
+    string trust_level
+    timestamp last_seen
+  }
+  ACCOUNTS {
+    uuid id PK
+    uuid user_id FK
+    string bank_name
+    string ifsc
+    string masked_account
+    string token_ref "NPCI token"
+  }
+  TRANSACTIONS {
+    uuid id PK
+    uuid user_id FK
+    uuid account_id FK
+    uuid merchant_id FK
+    bigint amount_paise
+    string channel "UPI|AEPS|QR|MERCH"
+    string status
+    timestamp ts
+  }
+  MERCHANTS {
+    uuid id PK
+    string vpa
+    string category
+    string risk_band
+  }
+  FRAUD_SCORES {
+    uuid txn_id PK
+    int score
+    string reason
+    string action
+  }
+  AUTH_LOGS {
+    uuid id PK
+    uuid user_id FK
+    string method "VID_OTP|BIO_ABS"
+    string outcome
+    timestamp ts
+  }
+  AI_MEMORY {
+    uuid id PK
+    uuid user_id FK
+    vector embedding
+    text content_enc
+  }
+  AUDIT_LOGS {
+    uuid id PK
+    string event
+    jsonb payload_hash
+    timestamp ts
+  }

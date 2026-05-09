@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant U as User
+  participant A as App
+  participant GW as API Gateway
+  participant AUTH as Auth Service
+  participant UIDAI as UIDAI Sandbox
+  participant HSM
+  U->>A: Enter 16-digit VID
+  A->>GW: POST /auth/vid (mTLS)
+  GW->>AUTH: forward
+  AUTH->>UIDAI: generateOTP(VID)
+  UIDAI-->>AUTH: txnId
+  AUTH-->>U: OTP to Aadhaar mobile
+  U->>A: Enter OTP
+  A->>AUTH: POST /auth/otp {txnId, otp}
+  AUTH->>UIDAI: verifyOTP
+  UIDAI-->>AUTH: success + eKYC token
+  AUTH->>HSM: sign session JWT
+  HSM-->>AUTH: signed JWT
+  AUTH-->>A: access + refresh tokens
+  Note over AUTH,HSM: No Aadhaar / biometrics stored

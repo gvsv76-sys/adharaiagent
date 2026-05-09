@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info:
+  title: OneIdentity AI Banking Network
+  version: 1.0.0
+  description: Aadhaar-linked banking & AI agent APIs (sandbox).
+servers:
+  - url: https://api.oneidentity.in/v1
+security:
+  - bearerAuth: []
+paths:
+  /auth/vid/initiate:
+    post:
+      summary: Initiate VID + OTP login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vid, device_id]
+              properties:
+                vid: { type: string, pattern: '^\d{16}$' }
+                device_id: { type: string }
+      responses:
+        '200': { description: OTP dispatched }
+  /auth/vid/verify:
+    post:
+      summary: Verify OTP, exchange for JWT
+      responses: { '200': { description: tokens } }
+  /accounts/linked:
+    get:
+      summary: List Aadhaar-linked accounts via NPCI mapper
+      responses: { '200': { description: array of accounts } }
+  /tx/upi:
+    post:
+      summary: Initiate UPI transaction
+      responses: { '200': { description: tx receipt } }
+  /ai/chat:
+    post:
+      summary: Talk to the AI banking agent
+      responses: { '200': { description: reply } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
